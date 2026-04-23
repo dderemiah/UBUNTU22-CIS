@@ -102,7 +102,7 @@
     <<: *mount_option_set_fact
   changed_when: *mount_option_changed_when
 
-# via systemd drop-in (aligned with RHEL10-CIS pattern)
+# via systemd drop-in
 - name: |
     "1.1.2.1.1 | PATCH | Ensure /tmp is configured
     1.1.2.1.2 | PATCH | Ensure nodev option set on /tmp partition
