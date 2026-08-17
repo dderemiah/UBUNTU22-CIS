@@ -249,6 +249,7 @@
   ansible.builtin.user:
     name: "{{ item.id }}"
     shell: /usr/sbin/nologin
+    create_home: false
   loop: "{{ ubtu22cis_passwd }}"
   loop_control:
     label: "{{ item.id }}"
@@ -272,6 +273,7 @@
   ansible.builtin.user:
     name: "{{ item.id }}"
     password_lock: true
+    create_home: false
   loop: "{{ ubtu22cis_passwd }}"
   loop_control:
     label: "{{ item.id }}"
