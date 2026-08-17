@@ -346,7 +346,7 @@
   check_mode: false
   register: prelim_auditd_immutable_check
 
-- name: PRELIM | AUDIT | 6.3.4.x | Capture information about auditd logfile path | discover file
+- name: PRELIM | AUDIT | 6.2.4.x | Capture information about auditd logfile path | discover file
   when:
     - ubtu22cis_rule_6_2_4_1 or
       ubtu22cis_rule_6_2_4_2 or
