@@ -22,6 +22,8 @@
   - Orphan chrony.conf.j2 and ntp.conf.j2 removed
   - Public only workflows removed, actions/checkout bumped
   - README emoticons removed, badge updated to x.com
+  - titles updated
+  - audit variables moved from var/audit.yml to defaults/main/audit.yml for easier override of values
 
 ## Based on CIS v3.0.0 - Branch [2026_Community_Updates]
 
