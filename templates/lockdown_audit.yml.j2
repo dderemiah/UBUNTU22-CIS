@@ -625,6 +625,8 @@ ubtu22cis_sysctl_network_conf: {{ ubtu22cis_sysctl_network_conf }}
 # that `nftables` has been chosen; all settings have to be carried out manually.
 # Any other value, e.g. `none` will skip all firewall-related controls.
 ubtu22cis_firewall_package: {{ ubtu22cis_firewall_package }}
+# Control 4.1.4 sets the outgoing default to allow when all outbound ports are permitted
+ubtu22cis_ufw_allow_out_all: {{ 'true' if ubtu22cis_ufw_allow_out_ports == 'all' else 'false' }}
 
 ## auditd settings
 ubtu22cis_auditd:
