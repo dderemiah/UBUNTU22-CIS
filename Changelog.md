@@ -45,6 +45,8 @@
 - vars/is_container.yml rule IDs moved to v3.0.0 numbering
 - defaults section comments aligned to v3.0.0 control IDs
 - unused tmp.mount.j2 template removed
+- 1.3.1.3 and 1.3.1.4 fail on aa-complain and aa-enforce errors
+- ubtu22cis_disruption_high passed to the audit
 
 ## Based on CIS v3.0.0 - Branch [v3.00_aug26]
 
