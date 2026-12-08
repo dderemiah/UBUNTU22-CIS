@@ -9,6 +9,7 @@
 - audit_system_type default Server
 - audit bridge: sshd_config_file, sshd_limited, gui, squashfs_required and min_int_uid
 - audit bridge: allowusers passed as set, connecting user not prepended
+- audit default now benchmark_v3.0.0 - old name willnot work
 - ci: PR pipelines triggered by pull_request, not pull_request_target; fork and Dependabot PRs skipped
 - ci: first-interaction welcome job removed
 - ci: PR pipelines merged into lockdown_workflow.yml
