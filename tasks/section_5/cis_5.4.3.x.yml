@@ -5,6 +5,7 @@
   tags:
     - level2-server
     - level2-workstation
+    - automated
     - patch
     - shells
     - rule_5.4.3.1
@@ -15,14 +16,15 @@
     - NIST800-53R5_IA-5
   ansible.builtin.replace:
     path: /etc/shells
-    regexp: nologin
-    replace: ""
+    regexp: '^([ \t]*[^#\n]*/nologin\b.*)$'
+    replace: '# \1'
 
 - name: "5.4.3.2 | PATCH | Ensure default user shell timeout is configured"
   when: ubtu22cis_rule_5_4_3_2
   tags:
     - level1-server
     - level1-workstation
+    - automated
     - patch
     - shell
     - rule_5.4.3.2
@@ -40,14 +42,13 @@
   loop:
     - { path: "{{ ubtu22cis_shell_session_file }}", state: present }
     - { path: /etc/profile, state: "{{ (ubtu22cis_shell_session_file == '/etc/profile') | ternary('present', 'absent') }}" }
-  loop_control:
-    label: "{{ item }}"
 
 - name: "5.4.3.3 | PATCH | Ensure default user umask is configured"
   when: ubtu22cis_rule_5_4_3_3
   tags:
     - level1-server
     - level1-workstation
+    - automated
     - patch
     - umask
     - rule_5.4.3.3
@@ -57,13 +58,11 @@
     - name: "5.4.3.3 | PATCH | Ensure default user umask is configured | update current settings"
       ansible.builtin.replace:
         path: "{{ item.path }}"
-        regexp: (?i)(umask\s+\d\d\d)
-        replace: '{{ item.line }} {{ ubtu22cis_bash_umask }}'
+        regexp: '(?i)^([ \t]*)umask[ \t]+[0-7]{3,4}\b'
+        replace: '\g<1>{{ item.line }} {{ ubtu22cis_bash_umask }}'
       loop:
         - { path: '/etc/profile', line: 'umask' }
         - { path: '/etc/login.defs', line: 'UMASK' }
-      loop_control:
-        label: "{{ item }}"
 
     - name: "5.4.3.3 | PATCH | Ensure default user umask is configured | add profile script to set"
       ansible.builtin.template:
