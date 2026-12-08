@@ -80,6 +80,7 @@
 - 5.1.16: rule tag corrected
 - 5.2.2: !use_pty removed from sudoers files
 - 5.2.4: NOPASSWD regexp character class replaced by lookahead
+- 5.2.4: ubtu22cis_sudoers_exclude_nopasswd_list users keep NOPASSWD, connecting-user password check skipped for them
 - 5.2.6: timestamp_timeout discovery anchored to Defaults, -1 and spaced values replaced
 - 5.3.1.x: latest pam packages installed without version gate
 - 5.3.3.1.x: faillock option removal regexps fixed, pam-auth-update notified
@@ -89,8 +90,7 @@
 - 5.3.3.4.x: pam_unix nullok, remember, hash and use_authtok edits target the profile lines
 - 5.4.1.x: connecting-user match by exact name
 - 5.4.1.5: inactive lock applied when ubtu22cis_uses_root is true
-- 5.4.2.1: other UID 0 accounts locked with the user module and warned
-- 5.4.2.2: GID 0 members moved to own group, UID 0 and / or /root homes warned
+- 5.4.2.1, 5.4.2.2: audit and warn only, no account locked or regrouped
 - 5.4.2.3: tagged audit, awk anchored
 - 5.4.2.5: root PATH check no longer compares the item to root
 - 5.4.2.6: root umask tightened in /root/.profile and /root/.bashrc
@@ -98,6 +98,8 @@
 - 5.4.2.8: interactive list matched by exact name, accounts set to nologin locked same run
 - 5.4.3.1: nologin lines commented out in /etc/shells
 - 5.4.3.3: umask regexp anchored
+- 5.4.3.3: only umask values less restrictive than 027 changed, in profile, bash.bashrc, login.defs and profile.d
+- 5.4.3.3: 50-umask.sh leaves a stricter umask in place
 - 6.1.1.1.2: audit-only, checks /etc/tmpfiles.d override
 - 6.1.1.1.3: journald rotation defaults valid values
 - 6.1.1.1.4: journald path only, zz drop-in

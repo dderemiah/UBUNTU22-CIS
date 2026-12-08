@@ -702,6 +702,9 @@ ubtu22cis_sugroup: {{ ubtu22cis_sugroup }}
 # var log location variable
 ubtu22_varlog_location: {{ ubtu22cis_sudo_logfile }}
 
+## 5.2.4 users the role leaves with NOPASSWD in sudoers
+ubtu22cis_sudoers_exclude_nopasswd_list: {{ ubtu22cis_sudoers_exclude_nopasswd_list | to_json }}
+
 # Section 6
 #### remote and destination log server name
 ubtu22cis_remote_log_server: {{ ubtu22cis_system_is_log_server }}

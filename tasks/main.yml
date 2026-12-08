@@ -19,6 +19,7 @@
   when:
     - ubtu22cis_rule_5_2_4
     - ansible_facts['env']['SUDO_USER'] is defined
+    - ansible_facts['env']['SUDO_USER'] not in ubtu22cis_sudoers_exclude_nopasswd_list
   tags: always
   no_log: true
   block:

@@ -90,7 +90,7 @@
     - NIST800-53R5_AC-6
   ansible.builtin.replace:
     path: "{{ item }}"
-    regexp: '^((?![ \t]*#){% if system_is_ec2 %}(?!ec2-user\s){% endif %}.*)NOPASSWD(.*)'
+    regexp: '^((?![ \t]*#){% if ubtu22cis_sudoers_exclude_nopasswd_list | length > 0 %}(?![ \t]*(?:{{ ubtu22cis_sudoers_exclude_nopasswd_list | map("regex_escape") | join("|") }})[ \t]){% endif %}.*)NOPASSWD(.*)'
     replace: '\1PASSWD\2'
     validate: '/usr/sbin/visudo -cf %s'
   loop: "{{ prelim_sudoers_files.stdout_lines }}"
