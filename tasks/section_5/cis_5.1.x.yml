@@ -105,7 +105,7 @@
       ansible.builtin.lineinfile:
         path: "{{ ubtu22cis_sshd_config_file }}"
         regexp: '(?i)^AllowUsers\b'
-        line: AllowUsers {{ ubtu22cis_sshd_allowusers }}
+        line: "AllowUsers {{ [ubtu22cis_sshd_allowusers] | flatten | join(' ') }}"
         insertbefore: '(?i)^\s*(Include|Match)\s'
         firstmatch: true
       notify: Restart sshd
@@ -115,7 +115,7 @@
       ansible.builtin.lineinfile:
         path: "{{ ubtu22cis_sshd_config_file }}"
         regexp: '(?i)^AllowGroups\b'
-        line: AllowGroups {{ ubtu22cis_sshd_allowgroups }}
+        line: "AllowGroups {{ [ubtu22cis_sshd_allowgroups] | flatten | join(' ') }}"
         insertbefore: '(?i)^\s*(Include|Match)\s'
         firstmatch: true
       notify: Restart sshd
@@ -125,7 +125,7 @@
       ansible.builtin.lineinfile:
         path: "{{ ubtu22cis_sshd_config_file }}"
         regexp: '(?i)^DenyUsers\b'
-        line: DenyUsers {{ ubtu22cis_sshd_denyusers }}
+        line: "DenyUsers {{ [ubtu22cis_sshd_denyusers] | flatten | join(' ') }}"
         insertbefore: '(?i)^\s*(Include|Match)\s'
         firstmatch: true
       notify: Restart sshd
@@ -135,7 +135,7 @@
       ansible.builtin.lineinfile:
         path: "{{ ubtu22cis_sshd_config_file }}"
         regexp: '(?i)^DenyGroups\b'
-        line: DenyGroups {{ ubtu22cis_sshd_denygroups }}
+        line: "DenyGroups {{ [ubtu22cis_sshd_denygroups] | flatten | join(' ') }}"
         insertbefore: '(?i)^\s*(Include|Match)\s'
         firstmatch: true
       notify: Restart sshd

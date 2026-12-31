@@ -656,23 +656,23 @@ ubtu22cis_sshd_limited: {{ ubtu22cis_sshd_limited }}
 # access for users whose user name matches one of the patterns. This is done
 # by setting the value of `AllowUsers` option in `/etc/ssh/sshd_config` file.
 # If an USER@HOST format will be used, the specified user will be allowed only on that particular host.
-ubtu22cis_sshd_allowusers: "{{ ubtu22cis_sshd_allowusers }}"
+ubtu22cis_sshd_allowusers: "{{ [ubtu22cis_sshd_allowusers] | flatten | join(' ') }}"
 
 # (String) This variable, if specified, configures a list of GROUP name patterns, separated by spaces, to allow SSH access
 # for users whose primary group or supplementary group list matches one of the patterns. This is done
 # by setting the value of `AllowGroups` option in `/etc/ssh/sshd_config` file.
-ubtu22cis_sshd_allowgroups: {{ ubtu22cis_sshd_allowgroups }}
+ubtu22cis_sshd_allowgroups: "{{ [ubtu22cis_sshd_allowgroups] | flatten | join(' ') }}"
 
 # This variable, if specified, configures a list of USER name patterns, separated by spaces, to prevent SSH access
 # for users whose user name matches one of the patterns. This is done
 # by setting the value of `DenyUsers` option in `/etc/ssh/sshd_config` file.
 # If an USER@HOST format will be used, the specified user will be restricted only on that particular host.
-ubtu22cis_sshd_denyusers: {{ ubtu22cis_sshd_denyusers }}
+ubtu22cis_sshd_denyusers: "{{ [ubtu22cis_sshd_denyusers] | flatten | join(' ') }}"
 
 # This variable, if specified, configures a list of GROUP name patterns, separated by spaces,
 # to prevent SSH access for users whose primary group or supplementary group list matches one of the patterns. This is done
 # by setting the value of `DenyGroups` option in `/etc/ssh/sshd_config` file.
-ubtu22cis_sshd_denygroups: {{ ubtu22cis_sshd_denygroups }}
+ubtu22cis_sshd_denygroups: "{{ [ubtu22cis_sshd_denygroups] | flatten | join(' ') }}"
 
 ubtu22cis_ssh_aliveinterval: {{ ubtu22cis_sshd_clientaliveinterval }}
 ubtu22cis_ssh_countmax: {{ ubtu22cis_sshd_clientalivecountmax }}
@@ -694,6 +694,8 @@ ubtu22cis_disruption_high: {{ ubtu22cis_disruption_high }}
 
 # set sugroup if differs from wheel
 ubtu22cis_sugroup: {{ ubtu22cis_sugroup }}
+# members allowed in that group
+ubtu22cis_sugroup_members: {{ [ubtu22cis_sugroup_members] | flatten | to_json }}
 
 
 # sudo log file, 5.2.3 and 6.2.3.3

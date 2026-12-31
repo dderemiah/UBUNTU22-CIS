@@ -821,23 +821,23 @@ ubtu22cis_sshd_kex_algorithms:
   - diffie-hellman-group14-sha256
 
 ## Control 5.1.4 - Ensure sshd access is configured
-# (String) This variable, if specified, configures a list of USER name patterns, separated by spaces, to allow SSH access
+# This variable, if specified, configures a list of USER name patterns, as a list or a string separated by spaces, to allow SSH access
 # for users whose user name matches one of the patterns. This is done
 # by setting the value of `AllowUsers` option in `/etc/ssh/sshd_config` file.
 ubtu22cis_sshd_allowusers: ""
 ## Control 5.1.4 - Ensure sshd access is configured
-# (String) This variable, if specified, configures a list of GROUP name patterns, separated by spaces, to allow SSH access
+# This variable, if specified, configures a list of GROUP name patterns, as a list or a string separated by spaces, to allow SSH access
 # for users whose primary group or supplementary group list matches one of the patterns. This is done
 # by setting the value of `AllowGroups` option in `/etc/ssh/sshd_config` file.
 ubtu22cis_sshd_allowgroups: ""
 ## Control 5.1.4 - Ensure sshd access is configured
-# This variable, if specified, configures a list of USER name patterns, separated by spaces, to prevent SSH access
+# This variable, if specified, configures a list of USER name patterns, as a list or a string separated by spaces, to prevent SSH access
 # for users whose user name matches one of the patterns. This is done
 # by setting the value of `DenyUsers` option in `/etc/ssh/sshd_config` file.
 # If an USER@HOST format will be used, the specified user will be restricted only on that particular host.
 ubtu22cis_sshd_denyusers: "nobody"
 ## Control 5.1.4 - Ensure sshd access is configured
-# This variable, if specified, configures a list of GROUP name patterns, separated by spaces,
+# This variable, if specified, configures a list of GROUP name patterns, as a list or a string separated by spaces,
 # to prevent SSH access for users whose primary group or supplementary group list matches one of the patterns. This is done
 # by setting the value of `DenyGroups` option in `/etc/ssh/sshd_config` file.
 ubtu22cis_sshd_denygroups: ""
@@ -868,6 +868,10 @@ ubtu22cis_sudo_timestamp_timeout: 15
 # Use this variable to specify a user group that is allowed to use the "su" command.
 # CIS requires that such a group be created (named according to site policy) and be kept empty.
 ubtu22cis_sugroup: nosugroup
+# Accounts that must keep su access (e.g. a password reconciliation account) are listed here and become
+# the only members of ubtu22cis_sugroup. Any member set here is an exception to the benchmark and needs a
+# documented site reason. Default empty, as CIS requires.
+ubtu22cis_sugroup_members: []
 
 ## 5.3.2.x
 # Path to find templates and where to put file for pam-auth

@@ -173,12 +173,16 @@
         name: "{{ ubtu22cis_sugroup }}"
         state: present
 
-    - name: "5.2.7 | PATCH | Ensure access to the su command is restricted | remove users from group"
+    - name: "5.2.7 | PATCH | Ensure access to the su command is restricted | Set the group members"
+      no_log: true
       ansible.builtin.lineinfile:
-        path: /etc/group
-        regexp: '^{{ ubtu22cis_sugroup }}(:.:.*:).*$'
-        line: '{{ ubtu22cis_sugroup }}\g<1>'
+        path: "{{ item }}"
+        regexp: '^{{ ubtu22cis_sugroup }}(:[^:]*:[^:]*:).*$'
+        line: "{{ ubtu22cis_sugroup }}\\g<1>{{ [ubtu22cis_sugroup_members] | flatten | join(',') }}"
         backrefs: true
+      loop:
+        - /etc/group
+        - /etc/gshadow
 
     - name: "5.2.7 | PATCH | Ensure access to the su command is restricted | Setting pam_wheel to use_uid"
       ansible.builtin.lineinfile:

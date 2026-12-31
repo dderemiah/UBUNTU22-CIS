@@ -103,6 +103,7 @@
 - 3.3.1.13: 50-redhat.conf removed from the file list
 - 4.1.2: ufw service unmasked before start
 - 5.1.x: sshd settings anchored to unindented keywords and inserted above Include/Match
+- 5.1.4: sshd allow and deny settings accept a list or a string (addresses https://github.com/ansible-lockdown/RHEL10-CIS/issues/141) - Thank you @PascalKont
 - 5.1.6, 5.1.15: Ciphers and MACs use ubtu22cis_sshd_config_file
 - 5.1.8: DisableForwarding single lineinfile with handler notify
 - 5.1.16: rule tag corrected
@@ -120,6 +121,8 @@
 - 1.5.2: stricter ptrace_scope value kept
 - 5.2.6: timestamp_timeout discovery anchored to Defaults, -1 and spaced values replaced
 - 5.2.6: compliant and decimal values kept
+- 5.2.7: ubtu22cis_sugroup_members, accounts that keep su access (addresses https://github.com/ansible-lockdown/RHEL10-CIS/issues/137) - Thank you @skullbringer
+- 5.2.7: /etc/gshadow members kept in step
 - 5.3.1.x: latest pam packages installed without version gate
 - 5.3.3.1.x: faillock option removal regexps fixed, pam-auth-update notified
 - 5.3.3.1.3: root_unlock_time under 60 commented out in faillock.conf
