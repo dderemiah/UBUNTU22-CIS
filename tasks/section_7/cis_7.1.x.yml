@@ -60,7 +60,7 @@
     - level1-workstation
     - automated
     - patch
-    - permissionss
+    - permissions
     - rule_7.1.4
     - NIST800-53R5_AC-3
     - NIST800-53R5_MP-2
@@ -86,7 +86,7 @@
   ansible.builtin.file:
     path: /etc/shadow
     owner: root
-    group: root
+    group: shadow
     mode: 'u-x,g-wx,o-rwx'
 
 - name: "7.1.6 | PATCH | Ensure access to /etc/shadow- is configured"
@@ -103,7 +103,7 @@
   ansible.builtin.file:
     path: /etc/shadow-
     owner: root
-    group: root
+    group: shadow
     mode: 'u-x,g-wx,o-rwx'
   failed_when: discovered_shadows_hyphen_file_exists.state not in ['file', 'hard', 'absent']
   register: discovered_shadows_hyphen_file_exists
@@ -122,7 +122,7 @@
   ansible.builtin.file:
     path: /etc/gshadow
     owner: root
-    group: root
+    group: shadow
     mode: 'u-x,g-wx,o-rwx'
 
 - name: "7.1.8 | PATCH | Ensure access to /etc/gshadow- is configured"
@@ -139,7 +139,7 @@
   ansible.builtin.file:
     path: /etc/gshadow-
     owner: root
-    group: root
+    group: shadow
     mode: 'u-x,g-wx,o-rwx'
   failed_when: discovered_gshadow_hyphen_file_exists.state not in ['file', 'hard', 'absent']
   register: discovered_gshadow_hyphen_file_exists
@@ -200,7 +200,7 @@
       ansible.builtin.shell: |
         set -o pipefail
         findmnt -Dkerno fstype,target | awk '($1 !~ /^[[:space:]]*(nfs|proc|cifs|smb|vfat|iso9660|efivarfs|selinuxfs|ncpfs)/ && $2 !~ /^(\/run|\/tmp|\/var\/tmp)(\/|$)/){print $2}' | while IFS= read -r l_mount; do
-          find "$l_mount" -mount -xdev \( -path "*/containers/storage/*" -o -path "*/containerd/*" -o -path "*/kubelet/*" -o -path "/sys/*" -o -path "/snap/*" -o -path "/boot/efi/*" \) -prune -o \( -type f -perm -0002 -printf 'f %p\n' \) -o \( -type d -perm -0002 ! -perm -1000 -printf 'd %p\n' \) 2>/dev/null
+          find "$l_mount" -mount -xdev \( -path "*/containers/storage/*" -o -path "*/containerd/*" -o -path "*/kubelet/*" -o -path "*/docker/*" -o -path "/sys/*" -o -path "/snap/*" -o -path "/boot/efi/*" \) -prune -o \( -type f -perm -0002 -printf 'f %p\n' \) -o \( -type d -perm -0002 ! -perm -1000 -printf 'd %p\n' \) 2>/dev/null
         done
       args:
         executable: /bin/bash
@@ -245,42 +245,55 @@
     warn_control_id: '7.1.12'
   block:
     - name: "7.1.12 | AUDIT | Ensure no files or directories without an owner and a group exist | Get list files or directories"
-      ansible.builtin.command: find {{ item.mount }} -xdev {{ ubtu22cis_exclude_unowned_search_path }} \( -type f -o -type d \) \( -nouser -o -nogroup \) {{ ubtu22cis_exclude_unowned_filesystem_types }}
+      ansible.builtin.shell: |
+        set -o pipefail
+        find / -maxdepth 0 {{ ubtu22cis_exclude_unowned_search_path }} {{ ubtu22cis_exclude_unowned_filesystem_types }} -print >/dev/null || exit 3
+        set -f
+        ux=""; gx=""
+        for f in uid gid; do
+          [ -r "/etc/sub$f" ] || continue
+          while IFS=: read -r _n s c || [ -n "$_n" ]; do
+            case "$s" in ''|*[!0-9]*) continue ;; esac
+            case "$c" in ''|*[!0-9]*) continue ;; esac
+            [ "$s" -gt 0 ] || continue
+            r="! ( -$f +$((s-1)) -$f -$((s+c)) )"
+            if [ "$f" = uid ]; then ux="$ux $r"; else gx="$gx $r"; fi
+          done < "/etc/sub$f"
+        done
+        findmnt -Dkerno fstype,target | awk '($1 !~ /^[[:space:]]*(nfs|proc|cifs|smb|vfat|iso9660|efivarfs|selinuxfs)/ && $2 !~ /^\/run\/user\//){print $2}' | while IFS= read -r l_mount; do
+          find "$l_mount" -xdev \( -path "*/containers/storage/*" -o -path "*/containerd/*" -o -path "*/kubelet/*" -o -path "*/docker/*" -o -path "/sys/*" -o -path "/snap/*" -o -path "/boot/efi/*" \) -prune -o {{ ubtu22cis_exclude_unowned_search_path }} \( -type f -o -type d \) {{ ubtu22cis_exclude_unowned_filesystem_types }} \( \( -nouser $ux -printf 'owner|%p\n' \) , \( -nogroup $gx -printf 'group|%p\n' \) \) 2>/dev/null
+        done
+      args:
+        executable: /bin/bash
       changed_when: false
-      failed_when: discovered_unowned_files.rc not in [0, 1]
+      failed_when: discovered_unowned_files.rc not in [ 0, 1 ]
       check_mode: false
       register: discovered_unowned_files
-      loop: "{{ ansible_facts['mounts'] | rejectattr('fstype', 'in', ['nfs', 'nfs4', 'proc', 'smb', 'cifs', 'vfat', 'iso9660', 'efivarfs', 'selinuxfs']) | rejectattr('mount', 'match', '/run/user/') | list }}"
-
-    - name: "7.1.12 | AUDIT | Ensure no files or directories without an owner and a group exist | Flatten no_user_items results for easier use"
-      ansible.builtin.set_fact:
-        discovered_unowned_files_flatten: "{{ discovered_unowned_files.results | map(attribute='stdout_lines') | flatten }}"
 
     - name: "7.1.12 | AUDIT | Ensure no files or directories without an owner and a group exist | Alert on unowned files and directories"
       when:
         - not ubtu22cis_ownership_adjust
-        - discovered_unowned_files_flatten | length > 0
+        - discovered_unowned_files.stdout_lines | length > 0
       ansible.builtin.debug:
         msg:
           - "Warning!! You have unowned files and are configured to not auto-remediate for this task"
           - "Please review the files/directories below and assign an owner"
-          - "{{ discovered_unowned_files_flatten }}"
+          - "{{ discovered_unowned_files.stdout_lines }}"
 
     - name: "7.1.12 | PATCH | Ensure no files or directories without an owner and a group exist | Set files/directories to configured owner and group"
       when:
         - ubtu22cis_ownership_adjust
-        - discovered_unowned_files_flatten | length > 0
+        - discovered_unowned_files.stdout_lines | length > 0
       ansible.builtin.file:
-        path: "{{ item }}"
-        owner: "{{ ubtu22cis_unowned_owner }}"
-        group: "{{ ubtu22cis_ungrouped_group }}"
-      with_items:
-        - "{{ discovered_unowned_files_flatten }}"
+        path: "{{ item.split('|', 1)[1] }}"
+        owner: "{{ item is match('owner[|]') | ternary(ubtu22cis_unowned_owner, omit) }}"
+        group: "{{ item is match('group[|]') | ternary(ubtu22cis_ungrouped_group, omit) }}"
+      loop: "{{ discovered_unowned_files.stdout_lines }}"
 
     - name: "7.1.12 | AUDIT | Ensure no files or directories without an owner and a group exist | Warn Count"
       when:
         - not ubtu22cis_ownership_adjust
-        - discovered_unowned_files_flatten | length > 0
+        - discovered_unowned_files.stdout_lines | length > 0
       ansible.builtin.import_tasks:
         file: warning_facts.yml
 

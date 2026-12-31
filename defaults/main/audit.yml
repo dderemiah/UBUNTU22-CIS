@@ -40,7 +40,8 @@ get_audit_binary_method: download
 ## if get_audit_binary_method - copy the following needs to be updated for your environment
 ## it is expected that it will be copied from somewhere accessible to the control node
 ## e.g copy from ansible control node to remote host
-audit_bin_copy_location: /some/accessible/path
+## full path of the syver binary on the control node, not the directory that holds it
+audit_bin_copy_location: /some/accessible/path/syver-linux-amd64
 
 # Ability to limit the number of concurrent processes used by the audit binary (syver, default 50)
 audit_max_concurrent: 50
@@ -68,7 +69,23 @@ audit_log_dir: '/opt'
 # if get_audit_binary_method == download change accordingly
 # Syver (https://github.com/krameff/syver) is the continuation of the krameff goss fork - a signed fork that is
 # regularly updated and reads the same goss.yml audit content
-audit_bin_url: "https://github.com/krameff/syver/releases/download/{{ audit_bin_version.release }}/syver-linux-"
+audit_bin_release_url: "https://github.com/krameff/syver/releases/download/{{ audit_bin_version.release }}/"
+audit_bin_url: "{{ audit_bin_release_url }}syver-linux-"
+
+# Validate the certificate of the server the binary is downloaded from.
+# Only set to false for a self hosted mirror whose certificate chain is not installed on the host.
+audit_bin_validate_certs: true
+
+# Optional: verify the release signature before the binary is downloaded (off by default).
+# The binary is always checked against the pinned checksum in audit_bin_version. Setting this to true also
+# downloads syver_<version>_SHA256SUMS, its RSA signature (.rsa.sig) and the RSA signing key, checks the signature
+# with gpg against the fingerprint below, and checks the signed file lists the pinned checksum.
+# If audit_bin_url points at a mirror, mirror these files too.
+audit_bin_verify_signature: false
+audit_bin_signing_key_fingerprint: AC1C7F6FEC28F09F8DCF352DDBEADDD13E62F866  # pragma: allowlist secret gitleaks:allow
+audit_bin_signing_key_file: krameff-syver-key-rsa.asc
+audit_bin_sums_file: "syver_{{ audit_bin_version.release | regex_replace('^v', '') }}_SHA256SUMS"
+audit_bin_sums_sig_file: "{{ audit_bin_sums_file }}.rsa.sig"
 
 ### Goss Audit Benchmark file ###
 ## managed by the control audit_content
@@ -88,9 +105,11 @@ post_audit_outfile: "{{ audit_log_dir }}/{{ ansible_facts['hostname'] }}-{{ benc
 
 ### Audit binary settings ###
 audit_bin_version:
-  release: v0.20.0
-  AMD64_checksum: 'sha256:1123c21f9199a49f03b027aa8327b18b40f65e0d3b2c5d6176bb9663033c3982'
-  ARM64_checksum: 'sha256:42d72647965f253323756ef6f86087c63d5633c48799712463a51f36a56cc745'
+  release: v0.25.0
+  AMD64_checksum: 'sha256:3dbd07f7aabd39d9520aa24d161496edd41ddd9fab35f34462d0cf5e840b6c88'
+  ARM64_checksum: 'sha256:d81d14df3c2a4410568b4bc55c3f96e03a177cc04fccb82f4ceeaccf89190e72'
+  PPC64LE_checksum: 'sha256:8917c78fb8d820451ac3e6137ffea0ec4f1ae7cf5df6511106c0ce85064ba3ec'
+  S390X_checksum: 'sha256:e8e0ec6f486d86becb5ef2292fa244707b76c3bbfbf814c6083e5b8aaae8927b'
 audit_bin_path: /usr/local/bin/
 audit_bin: "{{ audit_bin_path }}syver"
 audit_format: json

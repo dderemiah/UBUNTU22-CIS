@@ -19,6 +19,7 @@
         name: "{{ ubtu22cis_time_sync_tool }}"
         state: present
         lock_timeout: "{{ ubtu22cis_apt_lock_timeout }}"
+      register: discovered_time_sync_pkg_added
 
     - name: "2.3.1.1 | PATCH | Ensure a single time synchronization daemon is in use | other pkgs removed"
       when: item != ubtu22cis_time_sync_tool
@@ -29,6 +30,12 @@
       loop:
         - chrony
         - ntp
+      register: discovered_time_sync_pkgs_removed
+
+    - name: "2.3.1.1 | AUDIT | Ensure a single time synchronization daemon is in use | Recapture packages"
+      when: discovered_time_sync_pkg_added is changed or discovered_time_sync_pkgs_removed is changed
+      ansible.builtin.package_facts:
+        manager: auto
 
     - name: "2.3.1.1 | PATCH | Ensure a single time synchronization daemon is in use | mask service"
       when:

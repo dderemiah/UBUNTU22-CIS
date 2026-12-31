@@ -5,6 +5,9 @@ min_ansible_version: 2.16.1
 change_requires_reboot: false
 reboot_warning_changed_when: true
 
+# Shell used by the shared audit tasks
+ubtu22cis_shell_executable: /bin/bash
+
 # Apparmor default settings
 control_1_3_1_4_was_run: false
 ubtu22cis_apparmor_enforce_only: false

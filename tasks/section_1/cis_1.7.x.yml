@@ -57,9 +57,9 @@
         group: root
         mode: 'u-x,go-wx'
       loop:
-        - { regexp: '^user-db:user', line: 'user-db:user', insertafter: EOF }
-        - { regexp: '^system-db:gdm', line: 'system-db:gdm', insertafter: '^user-db:user' }
-        - { regexp: '^file-db:/usr/share/gdm/greeter-dconf-defaults', line: 'file-db:/usr/share/gdm/greeter-dconf-defaults', insertafter: '^system-db:gdm' }
+        - { regexp: '^\s*user-db:user\s*$', line: 'user-db:user', insertafter: EOF }
+        - { regexp: '^\s*system-db:gdm\s*$', line: 'system-db:gdm', insertafter: '^user-db:user' }
+        - { regexp: '^\s*file-db:/usr/share/gdm/greeter-dconf-defaults\s*$', line: 'file-db:/usr/share/gdm/greeter-dconf-defaults', insertafter: '^system-db:gdm' }
       notify: Update dconf
 
     - name: "1.7.2 | PATCH | Ensure GDM login banner is configured | banner settings"
@@ -132,9 +132,9 @@
         group: root
         mode: 'u-x,go-wx'
       loop:
-        - { regexp: '^user-db:user', line: 'user-db:user', insertafter: EOF }
-        - { regexp: '^system-db:gdm', line: 'system-db:gdm', insertafter: '^user-db:user' }
-        - { regexp: '^file-db:/usr/share/gdm/greeter-dconf-defaults', line: 'file-db:/usr/share/gdm/greeter-dconf-defaults', insertafter: '^system-db:gdm' }
+        - { regexp: '^\s*user-db:user\s*$', line: 'user-db:user', insertafter: EOF }
+        - { regexp: '^\s*system-db:gdm\s*$', line: 'system-db:gdm', insertafter: '^user-db:user' }
+        - { regexp: '^\s*file-db:/usr/share/gdm/greeter-dconf-defaults\s*$', line: 'file-db:/usr/share/gdm/greeter-dconf-defaults', insertafter: '^system-db:gdm' }
       notify: Update dconf
 
 - name: "1.7.4 | PATCH | Ensure GDM screen locks when the user is idle"
@@ -161,8 +161,8 @@
         group: root
         mode: 'u-x,go-wx'
       loop:
-        - { regexp: '^user-db:user', line: 'user-db:user' }
-        - { regexp: '^system-db:{{ ubtu22cis_dconf_db_name }}$', line: 'system-db:{{ ubtu22cis_dconf_db_name }}', after: '^user-db.*' }
+        - { regexp: '^\s*user-db:user\s*$', line: 'user-db:user' }
+        - { regexp: '^\s*system-db:{{ ubtu22cis_dconf_db_name }}\s*$', line: 'system-db:{{ ubtu22cis_dconf_db_name }}', after: '^user-db.*' }
       notify: Update dconf
 
     - name: "1.7.4 | PATCH | Ensure GDM screen locks when the user is idle | make directory"

@@ -61,9 +61,14 @@
     - name: "6.2.1.3 | PATCH | Ensure auditing for processes that start prior to auditd is enabled | Add audit to GRUB_CMDLINE_LINUX"
       ansible.builtin.lineinfile:
         path: /etc/default/grub
-        regexp: '^GRUB_CMDLINE_LINUX="((?:(?!\baudit=)[^"])*)"(.*)$'
-        line: GRUB_CMDLINE_LINUX="\1 audit=1"\2
+        regexp: "{{ item.regexp }}"
+        line: "{{ item.line }}"
         backrefs: true
+      loop:
+        - regexp: '^GRUB_CMDLINE_LINUX="[ \t]*"(.*)$'
+          line: 'GRUB_CMDLINE_LINUX="audit=1"\1'
+        - regexp: '^GRUB_CMDLINE_LINUX="((?:(?!\baudit=)[^"])*[^"\s])[ \t]*"(.*)$'
+          line: 'GRUB_CMDLINE_LINUX="\1 audit=1"\2'
       notify: Grub update
 
     - name: "6.2.1.3 | AUDIT | Ensure auditing for processes that start prior to auditd is enabled | Check audit is in GRUB_CMDLINE_LINUX"
@@ -104,9 +109,14 @@
     - name: "6.2.1.4 | PATCH | Ensure audit_backlog_limit is configured | Add audit_backlog_limit to GRUB_CMDLINE_LINUX"
       ansible.builtin.lineinfile:
         path: /etc/default/grub
-        regexp: '^GRUB_CMDLINE_LINUX="((?:(?!\baudit_backlog_limit=)[^"])*)"(.*)$'
-        line: GRUB_CMDLINE_LINUX="\1 audit_backlog_limit={{ ubtu22cis_audit_back_log_limit }}"\2
+        regexp: "{{ item.regexp }}"
+        line: "{{ item.line }}"
         backrefs: true
+      loop:
+        - regexp: '^GRUB_CMDLINE_LINUX="[ \t]*"(.*)$'
+          line: 'GRUB_CMDLINE_LINUX="audit_backlog_limit={{ ubtu22cis_audit_back_log_limit }}"\1'
+        - regexp: '^GRUB_CMDLINE_LINUX="((?:(?!\baudit_backlog_limit=)[^"])*[^"\s])[ \t]*"(.*)$'
+          line: 'GRUB_CMDLINE_LINUX="\1 audit_backlog_limit={{ ubtu22cis_audit_back_log_limit }}"\2'
       notify: Grub update
 
     - name: "6.2.1.4 | AUDIT | Ensure audit_backlog_limit is configured | Check audit_backlog_limit is in GRUB_CMDLINE_LINUX"

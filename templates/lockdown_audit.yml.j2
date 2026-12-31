@@ -20,9 +20,6 @@ ubtu22cis_level_2: {{ ubtu22cis_level_2 }}
 #  to enable rules that may have IO impact on a system e.g. full filesystem scans or CPU heavy
 run_heavy_tests: {{ audit_run_heavy_tests }}
 
-#  True is BIOS based system else set to false
-ubtu22_legacy_boot: true
-
 # Interactive UID_MIN discovered from /etc/login.defs, used by the auid audit rule tests
 min_int_uid: {{ min_int_uid }}
 
@@ -699,8 +696,11 @@ ubtu22cis_disruption_high: {{ ubtu22cis_disruption_high }}
 ubtu22cis_sugroup: {{ ubtu22cis_sugroup }}
 
 
-# var log location variable
+# sudo log file, 5.2.3 and 6.2.3.3
 ubtu22_varlog_location: {{ ubtu22cis_sudo_logfile }}
+
+# 5.4.3.2 file the role writes TMOUT to
+ubtu22cis_shell_session_file: {{ ubtu22cis_shell_session_file }}
 
 ## 5.2.4 users the role leaves with NOPASSWD in sudoers
 ubtu22cis_sudoers_exclude_nopasswd_list: {{ ubtu22cis_sudoers_exclude_nopasswd_list | to_json }}
@@ -719,3 +719,7 @@ ubtu22cis_config_aide: {{ ubtu22cis_config_aide }}
 
 # aide setup via - cron, timer
 ubtu22cis_aide_scan: {{ ubtu22cis_aide_scan }}
+
+### Section 7
+# 7.1.12 paths left out of the unowned file search
+ubtu22cis_exclude_unowned_search_path: {{ ubtu22cis_exclude_unowned_search_path | to_json }}

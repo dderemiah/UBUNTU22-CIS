@@ -85,6 +85,7 @@
       args:
         executable: /bin/bash
       changed_when: false
+      failed_when: discovered_priv_procs.rc not in [ 0, 1 ]
       check_mode: false
       register: discovered_priv_procs
 

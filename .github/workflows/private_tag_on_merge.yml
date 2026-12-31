@@ -1,0 +1,91 @@
+---
+
+# Managed by /tag-workflow-sync (scripts/sync_tag_workflow.py in the Ansible-lockdown QA repo).
+# Edit the template there, not this copy: every private benchmark branch carries the same file.
+#
+# PRIVATE ONLY: subscriber release tags (sub-cisX.Y.Z-rN). The private_ prefix keeps it off
+# the public mirror; public releases are tagged X.Y.Z on main by their own process.
+#
+# Every push to a benchmark_vX.Y.Z branch (a merged PR or a direct push) tags the pushed
+# commit with the next release of that branch's benchmark: benchmark_v2.0.1 -> sub-cis2.0.1-r1,
+# then -r2, -r3 per push. The benchmark version stays fixed in the tag, so a release number
+# never reads as a CIS version, and each benchmark branch has its own series.
+# A commit that already carries a tag of its series is left alone, so a re-run adds nothing.
+# A merged Dependabot pull request (auto-merged action bumps) gets no tag: it changes CI only,
+# not what subscribers receive. The next real merge tags a commit that includes it.
+
+name: Subscriber tag on merge
+
+on:  # yamllint disable-line rule:truthy
+  push:
+    branches:
+      - 'benchmark_v*'
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: sub-tag-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Work out next tag
+        id: next
+        env:
+          BRANCH: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          if ! [[ "$BRANCH" =~ ^benchmark_v([0-9]+\.[0-9]+(\.[0-9]+)?)$ ]]; then
+            echo "::error::Branch '$BRANCH' is not named benchmark_vX.Y.Z - no tag created"
+            exit 1
+          fi
+          SERIES="sub-cis${BASH_REMATCH[1]}"
+
+          PR_AUTHOR="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" \
+            --jq '[.[] | select(.merged_at != null)][0].user.login // ""')"
+          if [ "$PR_AUTHOR" = "dependabot[bot]" ]; then
+            echo "Dependabot merge - no subscriber tag"
+            echo "tag=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          DONE="$(git tag --points-at "$GITHUB_SHA" --list "${SERIES}-r*" | sed -n '1p')"
+          if [ -n "$DONE" ]; then
+            echo "Commit already tagged ${DONE} - nothing to do"
+            echo "tag=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          LATEST=0
+          for T in $(git tag --list "${SERIES}-r*"); do
+            N="${T##*-r}"
+            if [[ "$N" =~ ^[0-9]+$ ]] && [ "$N" -gt "$LATEST" ]; then
+              LATEST="$N"
+            fi
+          done
+          NEXT="${SERIES}-r$((LATEST + 1))"
+
+          echo "Latest release: r${LATEST}  Next: ${NEXT}"
+          echo "tag=${NEXT}" >> "$GITHUB_OUTPUT"
+
+      - name: Create and push tag
+        if: steps.next.outputs.tag != ''
+        env:
+          TAG: ${{ steps.next.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "$TAG" "$GITHUB_SHA"
+          git push origin "refs/tags/$TAG"

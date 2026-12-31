@@ -163,7 +163,18 @@
   changed_when: true
   notify: Set_reboot_required
 
+- name: Gather service facts before a restart
+  ansible.builtin.service_facts:
+  listen:
+    - Restart timeservice
+    - Restart postfix
+    - Restart syslog service
+    - Restart systemd_journal_upload
+    - Restart exim4
+    - Restart sshd
+
 - name: Restart timeservice
+  when: ansible_facts['services'][ubtu22cis_time_sync_tool ~ '.service']['state'] | default('') == 'running'
   ansible.builtin.systemd:
     name: "{{ ubtu22cis_time_sync_tool }}"
     state: restarted
@@ -178,12 +189,13 @@
   failed_when: false
 
 - name: Restart postfix
+  when: "'running' in [ansible_facts['services']['postfix.service']['state'] | default(''), ansible_facts['services']['postfix@-.service']['state'] | default('')]"
   ansible.builtin.service:
     name: postfix
     state: restarted
 
 - name: Restart syslog service
-  when: not ansible_check_mode or ubtu22cis_syslog_service in ansible_facts['packages']
+  when: ansible_facts['services'][ubtu22cis_syslog_service ~ '.service']['state'] | default('') == 'running'
   ansible.builtin.systemd:
     name: "{{ ubtu22cis_syslog_service }}"
     state: restarted
@@ -194,11 +206,13 @@
     state: restarted
 
 - name: Restart systemd_journal_upload
+  when: ansible_facts['services']['systemd-journal-upload.service']['state'] | default('') == 'running'
   ansible.builtin.systemd:
     name: systemd-journal-upload
     state: restarted
 
 - name: Restart exim4
+  when: ansible_facts['services']['exim4.service']['state'] | default('') == 'running'
   ansible.builtin.systemd:
     name: exim4
     state: restarted
@@ -271,6 +285,7 @@
   changed_when: true
 
 - name: Restart sshd
+  when: ansible_facts['services']['ssh.service']['state'] | default('') == 'running'
   ansible.builtin.systemd:
     name: sshd
     state: restarted

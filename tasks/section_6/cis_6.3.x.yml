@@ -74,6 +74,16 @@
           async: "{{ ubtu22cis_aide_init_async }}"
           poll: "{{ ubtu22cis_aide_init_poll }}"
 
+        - name: "6.3.1 | PATCH | Ensure AIDE is installed | Set aideinit log permissions"
+          ansible.builtin.file:
+            path: "/var/log/aide/{{ item }}"
+            mode: 'u-x,g-wx,o-rwx'
+          failed_when: discovered_aideinit_log.state not in ['file', 'hard', 'absent']
+          register: discovered_aideinit_log
+          loop:
+            - aideinit.log
+            - aideinit.errors
+
 - name: "6.3.2 | PATCH | Ensure filesystem integrity is regularly checked"
   when:
     - ubtu22cis_config_aide

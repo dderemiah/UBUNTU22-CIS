@@ -21,7 +21,63 @@
     - Flush ipv4 route table
     - Flush ipv6 route table
 
+- name: POST | Resolve network sysctl conflicts
+  when:
+    - ubtu22cis_sysctl_update
+    - not system_is_container
+    - "'procps' in ansible_facts['packages']"
+  tags: always
+  block:
+    - name: POST | Resolve network sysctl conflicts | Find other files with a different value
+      ansible.builtin.shell: |
+        set -o pipefail
+        l_ufw="$(awk -F= '/^[[:space:]]*IPT_SYSCTL=/ {print $2}' /etc/default/ufw 2>/dev/null | tr -d '\042\047')"
+        grep -hsE '^net[.]' /etc/sysctl.d/60-disable_ipv6.conf /etc/sysctl.d/60-netipv4_sysctl.conf /etc/sysctl.d/60-netipv6_sysctl.conf | tr -d ' ' | while IFS='=' read -r l_key l_value; do
+          l_pat="${l_key//./[./]}"
+          for l_file in /etc/sysctl.conf /etc/sysctl.d/*.conf "$l_ufw"; do
+            [ -f "$l_file" ] && [ ! -L "$l_file" ] || continue
+            case "$l_file" in */60-disable_ipv6.conf|*/60-netipv4_sysctl.conf|*/60-netipv6_sysctl.conf) continue ;; esac
+            if grep -E "^[[:space:]]*-?$l_pat[[:space:]]*=" "$l_file" | grep -qvE "=[[:space:]]*$l_value[[:space:]]*$"; then echo "$l_file|$l_pat|$l_value"; fi
+          done
+        done | sort -u
+      args:
+        executable: /bin/bash
+      changed_when: false
+      failed_when: discovered_net_sysctl_conflicts.rc not in [ 0, 1 ]
+      check_mode: false
+      register: discovered_net_sysctl_conflicts
+
+    - name: POST | Resolve network sysctl conflicts | Comment out conflicting entries
+      ansible.builtin.replace:
+        path: "{{ item.split('|')[0] }}"
+        regexp: '^([ \t]*-?{{ item.split("|")[1] }}[ \t]*=[ \t]*(?![ \t]|{{ item.split("|")[2] }}[ \t]*$).*)$'
+        replace: '# \1'
+      loop: "{{ discovered_net_sysctl_conflicts.stdout_lines }}"
+      notify:
+        - Reload sysctl
+        - Flush ipv4 route table
+        - Flush ipv6 route table
+
+    - name: POST | Resolve network sysctl conflicts | Reload when a running value differs
+      ansible.builtin.shell: |
+        set -o pipefail
+        grep -hsE '^net[.]' /etc/sysctl.d/60-disable_ipv6.conf /etc/sysctl.d/60-netipv4_sysctl.conf /etc/sysctl.d/60-netipv6_sysctl.conf | tr -d ' ' | while IFS='=' read -r l_key l_value; do
+          l_run="$(sysctl -n "$l_key" 2>/dev/null)" || continue
+          [ "$l_run" = "$l_value" ] || echo "$l_key"
+        done
+      args:
+        executable: /bin/bash
+      changed_when: discovered_net_sysctl_drift.stdout | length > 0
+      failed_when: discovered_net_sysctl_drift.rc not in [ 0, 1 ]
+      check_mode: false
+      register: discovered_net_sysctl_drift
+      notify:
+        - Reload sysctl
+        - Flush ipv4 route table
+        - Flush ipv6 route table
+
 - name: POST | flush handlers
+  tags: always
   ansible.builtin.meta: flush_handlers
 
 - name: POST | reboot system if changes require it and not skipped
@@ -44,8 +100,3 @@
       when: skip_reboot
       ansible.builtin.import_tasks:
         file: warning_facts.yml
-
-- name: If Warning count is 0 set fact
-  when: warn_count == '0'
-  ansible.builtin.set_fact:
-    control_number: "Congratulation None Found"

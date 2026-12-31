@@ -41,9 +41,12 @@
         - "'ipv6.disable' not in discovered_grub_cmdline_settings.stdout"
       ansible.builtin.lineinfile:
         path: /etc/default/grub
-        regexp: '^(GRUB_CMDLINE_LINUX=".*)"$'
-        line: '\1 ipv6.disable=1"'
+        regexp: "{{ item.regexp }}"
+        line: "{{ item.line }}"
         backrefs: true
+      loop:
+        - { regexp: '^GRUB_CMDLINE_LINUX="[ \t]*"(.*)$', line: 'GRUB_CMDLINE_LINUX="ipv6.disable=1"\1' }
+        - { regexp: '^GRUB_CMDLINE_LINUX="((?:(?!\bipv6\.disable=)[^"])*[^"\s])[ \t]*"(.*)$', line: 'GRUB_CMDLINE_LINUX="\1 ipv6.disable=1"\2' }
       notify: Grub update
 
     - name: "3.1.1 | PATCH | Ensure IPv6 status is identified | Disable IPv6 via sysctl | Set Fact"

@@ -5,31 +5,23 @@
   tags: always
   block:
     - name: PRELIM | AUDIT | Capture UID_MIN from /etc/login.defs
-      ansible.builtin.command: awk '/^[[:space:]]*UID_MIN[[:space:]]/ {print $2}' /etc/login.defs
+      ansible.builtin.command: awk '/^[[:space:]]*UID_MIN[[:space:]]/ {print $2; exit}' /etc/login.defs
       changed_when: false
       failed_when: prelim_uid_min_id.rc not in [ 0, 2 ]
       check_mode: false
       register: prelim_uid_min_id
 
     - name: PRELIM | AUDIT | Capture UID_MAX from /etc/login.defs
-      ansible.builtin.command: awk '/^[[:space:]]*UID_MAX[[:space:]]/ {print $2}' /etc/login.defs
+      ansible.builtin.command: awk '/^[[:space:]]*UID_MAX[[:space:]]/ {print $2; exit}' /etc/login.defs
       changed_when: false
       failed_when: prelim_uid_max_id.rc not in [ 0, 2 ]
       check_mode: false
       register: prelim_uid_max_id
 
-    - name: PRELIM | AUDIT | Capture GID_MIN from /etc/login.defs
-      ansible.builtin.command: awk '/^[[:space:]]*GID_MIN[[:space:]]/ {print $2}' /etc/login.defs
-      changed_when: false
-      failed_when: prelim_gid_min_id.rc not in [ 0, 2 ]
-      check_mode: false
-      register: prelim_gid_min_id
-
-    - name: PRELIM | AUDIT | Set facts for interactive UID/GID ranges
+    - name: PRELIM | AUDIT | Set facts for the interactive UID range
       ansible.builtin.set_fact:
         min_int_uid: "{{ prelim_uid_min_id.stdout | default(min_int_uid, true) }}"
         max_int_uid: "{{ prelim_uid_max_id.stdout | default(max_int_uid, true) }}"
-        min_int_gid: "{{ prelim_gid_min_id.stdout | default(min_int_uid, true) }}"
 
 - name: PRELIM | AUDIT | Register if snap being used
   when: ubtu22cis_rule_1_1_1_7
@@ -119,10 +111,17 @@
     lock_timeout: "{{ ubtu22cis_apt_lock_timeout }}"
   changed_when: not ubtu22cis_ignore_apt_update_changed_when
 
-- name: Include pre-remediation audit tasks
+- name: PRELIM | AUDIT | Audit only is not run in check mode, stop the host
+  when:
+    - audit_only
+    - ansible_check_mode
+  tags: always
+  ansible.builtin.meta: end_host
+
+- name: PRELIM | Include pre-remediation audit tasks
   when:
     - run_audit or audit_only
-    - setup_audit
+    - not ansible_check_mode
   tags: run_audit
   ansible.builtin.import_tasks:
     file: pre_remediation_audit.yml
@@ -183,6 +182,7 @@
     lock_timeout: "{{ ubtu22cis_apt_lock_timeout }}"
 
 - name: "PRELIM | AUDIT | Find sshd config files"
+  tags: always
   ansible.builtin.find:
     path: /etc/ssh/sshd_config.d
     patterns: '*.conf'
@@ -326,6 +326,7 @@
     - rule_6.2.4.2
     - rule_6.2.4.3
     - rule_6.2.4.4
+    - always
   ansible.builtin.shell: |
     set -o pipefail
     grep ^log_file /etc/audit/auditd.conf | awk '{ print $NF }'

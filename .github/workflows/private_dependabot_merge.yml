@@ -1,0 +1,57 @@
+---
+
+# PRIVATE ONLY. The private_ prefix keeps it off the public mirror.
+#
+# Approves and squash-merges Dependabot pull requests that only raise a minor or patch version.
+# A major update is left open for a person. A pull request that someone else opened, or that
+# someone else has pushed to, is never touched.
+#
+# The merge does not wait for tests: these repos cannot require status checks, and the pipeline
+# skips Dependabot pull requests because they get no Actions secrets.
+# A merge made with GITHUB_TOKEN starts no other workflow, so it creates no subscriber tag.
+#
+# No step checks out or runs the pull request's code. Keep it that way.
+
+name: Dependabot merge
+
+on:  # yamllint disable-line rule:truthy
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches:
+      - 'benchmark_v*'
+      - devel
+
+permissions: {}
+
+jobs:
+  merge:
+    # Both checks: Dependabot opened the pull request, and Dependabot made this push.
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Read the update metadata
+        id: meta
+        uses: dependabot/fetch-metadata@v3.1.0
+
+      - name: Approve and merge minor and patch updates
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          UPDATE_TYPE: ${{ steps.meta.outputs.update-type }}
+        run: |
+          set -euo pipefail
+          say() { echo "$1"; echo "$1" >> "$GITHUB_STEP_SUMMARY"; }
+
+          case "$UPDATE_TYPE" in
+            version-update:semver-patch|version-update:semver-minor) ;;
+            *) say "Highest change is '${UPDATE_TYPE:-unknown}', so a person merges this one."; exit 0 ;;
+          esac
+
+          gh pr review "$PR_URL" --approve --body "Dependabot $UPDATE_TYPE update, approved by workflow."
+          gh pr merge "$PR_URL" --squash
+          say "Merged: $UPDATE_TYPE update."
