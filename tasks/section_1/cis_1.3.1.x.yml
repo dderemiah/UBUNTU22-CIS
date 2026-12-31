@@ -79,7 +79,7 @@
         set -o pipefail
         aa-enforce /etc/apparmor.d/*
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: discovered_apparmor_enforce_apply.rc != 0
       register: discovered_apparmor_enforce_apply
@@ -147,7 +147,7 @@
         set -o pipefail
         aa-{{ ubtu22cis_apparmor_mode }} /etc/apparmor.d/*
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: discovered_apparmor_mode_apply.rc != 0
       register: discovered_apparmor_mode_apply

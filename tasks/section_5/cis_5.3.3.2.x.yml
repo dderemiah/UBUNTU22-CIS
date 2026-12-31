@@ -21,7 +21,7 @@
       { grep -Ps '^\h*password\h.*\bpam_pwquality\.so\b' /etc/pam.d/common-password | grep -oP '\b(difok|minlen|minclass|[dulo]credit|maxrepeat|maxsequence)\h*=\h*[-+]?\d+'; } || true
     } | sed -nE 's/^[[:space:]]*(difok|minlen|minclass|[dulo]credit|maxrepeat|maxsequence)[[:space:]]*=[[:space:]]*([-+]?[0-9]+).*/\1=\2/p' | awk -F= '{v[$1]=$2} END {for (k in v) print k "=" v[k]}' | sort
   args:
-    executable: /bin/bash
+    executable: "{{ ubtu22cis_shell_executable }}"
   changed_when: false
   failed_when: discovered_pwquality_values.rc != 0
   check_mode: false

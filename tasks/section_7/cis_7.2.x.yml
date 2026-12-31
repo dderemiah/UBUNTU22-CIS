@@ -247,7 +247,7 @@
         set -o pipefail
         cut -d: -f1 /etc/group | sort | uniq -d
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: discovered_dup_group.rc != 0
       check_mode: false
@@ -355,7 +355,7 @@
           done
         done
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       check_mode: false
       register: discovered_homedir_dot_files

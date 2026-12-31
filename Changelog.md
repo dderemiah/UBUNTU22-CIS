@@ -115,6 +115,7 @@
 - 5.2.4: exclude list comment covers groups
 - 1.5.1-1.5.3, 3.1.1, 3.3.x: conflicting values in other sysctl files commented out
 - 5.3.3.2.1-5.3.3.2.5: stricter existing pwquality values kept
+- shell tasks use ubtu22cis_shell_executable
 - 3.x: sysctl reloaded when a running value differs
 - 1.5.2: stricter ptrace_scope value kept
 - 5.2.6: timestamp_timeout discovery anchored to Defaults, -1 and spaced values replaced

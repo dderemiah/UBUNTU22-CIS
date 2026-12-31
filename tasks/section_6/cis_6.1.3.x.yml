@@ -26,7 +26,7 @@
         set -o pipefail
         find -L /var/log -type f \( -perm /0137 -o ! -user root -o ! -group root \) -exec stat -Lc '%n|%U|%G' {} + 2>/dev/null
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: discovered_logfiles.rc not in [ 0, 1 ]
       check_mode: false

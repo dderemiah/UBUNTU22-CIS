@@ -27,7 +27,7 @@
         set -o pipefail
         grep -Pl -- '\bpam_faillock\.so\h+([^#\n\r]+\h+)?deny\b' /usr/share/pam-configs/*
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: discovered_faillock_deny_files.rc not in [ 0, 1 ]
       check_mode: false
@@ -69,7 +69,7 @@
         set -o pipefail
         grep -Pl -- '\bpam_faillock\.so\h+([^#\n\r]+\h+)?unlock_time\b' /usr/share/pam-configs/*
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       check_mode: false
       changed_when: false
       failed_when: discovered_faillock_unlock_files.rc not in [ 0, 1 ]
@@ -111,7 +111,7 @@
         set -o pipefail
         grep -Pl -- '\bpam_faillock\.so\h+([^#\n\r]+\h+)?(even_deny_root\b|root_unlock_time\s*=\s*\d+\b)' /usr/share/pam-configs/*
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: discovered_faillock_rootlock_files.rc not in [ 0, 1 ]
       check_mode: false

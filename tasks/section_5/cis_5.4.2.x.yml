@@ -53,7 +53,7 @@
         set -o pipefail
         awk -F: '($1 !~ /^(root|sync|shutdown|halt|operator)$/ && $4=="0") {print $1}' /etc/passwd
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: discovered_gid0_members.rc not in [ 0, 1 ]
       check_mode: false
@@ -92,7 +92,7 @@
         set -o pipefail
         awk -F: '($3=="0" && $1!="root") {print $1}' /etc/group
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: discovered_gid0_groups.rc not in [ 0, 1 ]
       check_mode: false
@@ -149,7 +149,7 @@
         set -o pipefail
         sudo -Hiu root env | grep '^PATH' | cut -d= -f2
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       check_mode: false
       register: discovered_root_paths
@@ -160,7 +160,7 @@
         set -o pipefail
         sudo -Hiu root env | grep '^PATH' | cut -d= -f2 | tr ":" "\n"
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       check_mode: false
       register: discovered_root_paths_split
@@ -176,7 +176,7 @@
         set -o pipefail
         echo '{{ root_paths }}' | grep -q "::" && echo "roots path contains a empty directory (::)"
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: discovered_root_path_empty_dir.rc not in [ 0, 1 ]
       check_mode: false
@@ -188,7 +188,7 @@
         set -o pipefail
         echo "{{ root_paths }}" | grep -q ":$" && echo "roots path contains a trailing (:)"
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: discovered_root_path_trailing_colon.rc not in [ 0, 1 ]
       check_mode: false

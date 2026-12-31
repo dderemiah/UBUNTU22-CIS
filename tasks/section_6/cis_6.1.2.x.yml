@@ -128,7 +128,7 @@
         l_conf=$(grep -lrs '^\s*\*\.emerg' /etc/rsyslog.conf /etc/rsyslog.d/ | head -n 1)
         echo "${l_conf:-/etc/rsyslog.conf}"
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: discovered_rsyslog_config_path.rc not in [0, 1]
       check_mode: false

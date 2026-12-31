@@ -41,7 +41,7 @@
         set -o pipefail
         grep -rlPi -- '^\h*Defaults\h+([^#\n\r]+,\h*)?!use_pty\b' /etc/sudoers /etc/sudoers.d/
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: discovered_sudo_no_use_pty.rc not in [ 0, 1 ]
       check_mode: false
@@ -132,7 +132,7 @@
         set -o pipefail
         grep -PHos -- '^\h*Defaults.*\btimestamp_timeout\h*=\h*\K-?\d+(\.\d+)?' /etc/sudoers /etc/sudoers.d/* | sort -u
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: discovered_timeout_files.rc not in [0, 1]
       check_mode: false

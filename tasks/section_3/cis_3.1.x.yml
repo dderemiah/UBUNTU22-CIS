@@ -28,7 +28,7 @@
         set -o pipefail
         grep "^GRUB_CMDLINE_LINUX=" /etc/default/grub | cut -f2 -d'"'
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: discovered_grub_cmdline_settings.rc not in [0, 1]
       check_mode: false
@@ -80,7 +80,7 @@
           basename "$l_mod"
         done | sort -u
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: discovered_wireless_modules_in_use.rc not in [ 0, 1 ]
       check_mode: false

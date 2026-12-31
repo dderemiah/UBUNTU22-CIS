@@ -28,7 +28,7 @@
         set -o pipefail
         awk -F: -v u='{{ ansible_facts['env']['SUDO_USER'] }}' '$1 == u {print $2; f=1} END {if (!f) print "not found"}' /etc/shadow
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: prelim_ansible_user_password_set.rc not in [0, 1]
       check_mode: false
@@ -59,7 +59,7 @@
         set -o pipefail
         LC_ALL=C passwd -S root | awk '{print $2}'
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: prelim_root_passwd_set.stdout not in ['P', 'L']
       check_mode: false
@@ -92,7 +92,7 @@
         set -o pipefail
         awk -F: -v u='{{ ubtu22cis_grub_user }}' '$1 == u {print $2}' /etc/shadow
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: prelim_password_set_grub_user.rc not in [0, 1]
       check_mode: false

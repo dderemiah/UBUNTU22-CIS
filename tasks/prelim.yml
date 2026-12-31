@@ -32,7 +32,7 @@
     set -o pipefail
     df -h | grep -wc "/snap"
   args:
-    executable: /bin/bash
+    executable: "{{ ubtu22cis_shell_executable }}"
   changed_when: false
   failed_when: prelim_snap_pkg_mgr.rc not in [ 0, 1 ]
   check_mode: false
@@ -45,7 +45,7 @@
     set -o pipefail
     cat /lib/modules/$(uname -r)/modules.builtin | grep -c "squashfs"
   args:
-    executable: /bin/bash
+    executable: "{{ ubtu22cis_shell_executable }}"
   changed_when: false
   failed_when: prelim_squashfs_builtin.rc not in [ 0, 1 ]
   check_mode: false
@@ -64,7 +64,7 @@
         set -o pipefail
         mount | awk '{print $1, $3, $5, $6}'
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       check_mode: false
       register: prelim_mount_output
@@ -158,7 +158,7 @@
     set -o pipefail
     find /sys/class/net/*/ -type d -name wireless
   args:
-    executable: /bin/bash
+    executable: "{{ ubtu22cis_shell_executable }}"
   changed_when: false
   failed_when: prelim_wireless_adapters_exist.rc not in [ 0, 1 ]
   check_mode: false
@@ -304,7 +304,7 @@
     set -o pipefail
     auditctl -s 2>/dev/null | grep -c '^enabled 2$'
   args:
-    executable: /bin/bash
+    executable: "{{ ubtu22cis_shell_executable }}"
   changed_when: false
   failed_when: prelim_auditd_immutable_check.rc not in [ 0, 1 ]
   check_mode: false
@@ -331,7 +331,7 @@
     set -o pipefail
     grep ^log_file /etc/audit/auditd.conf | awk '{ print $NF }'
   args:
-    executable: /bin/bash
+    executable: "{{ ubtu22cis_shell_executable }}"
   changed_when: false
   failed_when: prelim_auditd_logfile.rc not in [0, 1, 2]
   check_mode: false

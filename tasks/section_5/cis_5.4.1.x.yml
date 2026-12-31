@@ -26,7 +26,7 @@
         set -o pipefail
         awk '/^[[:space:]]*PASS_MAX_DAYS[[:space:]]/ {v=$2} END {print v}' /etc/login.defs
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: discovered_login_defs_pass_max_days.rc not in [ 0, 1, 2 ]
       check_mode: false
@@ -46,7 +46,7 @@
         set -o pipefail
         awk -F: '(/^[^:]+:[^!*]/ && ($5>{{ ubtu22cis_pass_max_days }} || $5<{{ ubtu22cis_pass_min_days }} || $5 == -1)){print $1}' /etc/shadow
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: discovered_passwd_max_days.rc not in [0, 1]
       check_mode: false
@@ -93,7 +93,7 @@
         set -o pipefail
         awk '/^[[:space:]]*PASS_MIN_DAYS[[:space:]]/ {v=$2} END {print v}' /etc/login.defs
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: discovered_login_defs_pass_min_days.rc not in [ 0, 1, 2 ]
       check_mode: false
@@ -104,7 +104,7 @@
         set -o pipefail
         awk '/^[[:space:]]*PASS_MAX_DAYS[[:space:]]/ {v=$2} END {print v}' /etc/login.defs
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: discovered_login_defs_max_days_in_force.rc not in [ 0, 1, 2 ]
       check_mode: false
@@ -153,7 +153,7 @@
         set -o pipefail
         awk '/^[[:space:]]*PASS_WARN_AGE[[:space:]]/ {v=$2} END {print v}' /etc/login.defs
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: discovered_login_defs_pass_warn_age.rc not in [ 0, 1, 2 ]
       check_mode: false
@@ -216,7 +216,7 @@
         set -o pipefail
         useradd -D | grep INACTIVE | cut -d= -f2
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: discovered_passwd_inactive_setting.rc not in [0, 1]
       check_mode: false
@@ -233,7 +233,7 @@
         set -o pipefail
         awk -F':' '(/^[^:]+:[^!*]/ && ($7 == "" || $7 < 0 || $7 > {{ ubtu22cis_pass_inactive }})) {print $1}' /etc/shadow
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: discovered_passwd_inactive_users.rc not in [0, 1]
       check_mode: false
@@ -270,7 +270,7 @@
         set -o pipefail
         echo $(($(date --utc --date "$1" +%s)/86400))
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: discovered_current_time.rc not in [0, 1]
       check_mode: false
@@ -281,7 +281,7 @@
         set -o pipefail
         awk -F: '$2 ~ /^[$].+[$]/ && $3 > {{ discovered_current_time.stdout }} {print $1}' /etc/shadow
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: discovered_passwd_future_user_list.rc not in [0, 1]
       check_mode: false

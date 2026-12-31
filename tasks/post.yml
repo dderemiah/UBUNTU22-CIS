@@ -41,7 +41,7 @@
           done
         done | sort -u
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: false
       failed_when: discovered_net_sysctl_conflicts.rc not in [ 0, 1 ]
       check_mode: false
@@ -66,7 +66,7 @@
           [ "$l_run" = "$l_value" ] || echo "$l_key"
         done
       args:
-        executable: /bin/bash
+        executable: "{{ ubtu22cis_shell_executable }}"
       changed_when: discovered_net_sysctl_drift.stdout | length > 0
       failed_when: discovered_net_sysctl_drift.rc not in [ 0, 1 ]
       check_mode: false

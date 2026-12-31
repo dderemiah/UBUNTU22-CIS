@@ -5,7 +5,7 @@
     set -o pipefail
     ausyscall --dump |  awk  '{print $2}'
   args:
-    executable: /bin/bash
+    executable: "{{ ubtu22cis_shell_executable }}"
   changed_when: false
   failed_when: discovered_auditd_syscalls.rc not in [ 0, 1 ]
   check_mode: false
