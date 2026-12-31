@@ -921,6 +921,8 @@ ubtu22cis_faillock_unlock_time: 900
 ubtu22cis_pamroot_lock_option: even_deny_root
 ubtu22cis_pamroot_lock_string: even_deny_root
 
+# 5.3.3.2.1 to 5.3.3.2.5: a stricter value already in force on the host is kept
+
 # 5.3.3.2.1 - password difok
 # Pam difok settings - file and number of difference that must take place in the file
 # difok = the minimum number of characters that must be different from the old password
